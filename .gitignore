@@ -1,0 +1,6 @@
+storage/clips/*
+storage/exports/*
+storage/recordings/*
+config/model_cache/*
+config/.*
+.DS_Store

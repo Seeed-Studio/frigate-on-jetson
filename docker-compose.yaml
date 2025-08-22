@@ -1,0 +1,16 @@
+services:
+  frigate:
+    privileged: true
+    environment:
+      - YOLO_MODELS=yolov4-tiny-288_gun_v3
+    container_name: frigate
+    runtime: nvidia 
+    shm_size: "512mb"
+    volumes:
+      - $PWD/config:/config
+      - $PWD/storage:/media/frigate
+      - $PWD/download_yolo.sh:/usr/local/src/tensorrt_demos/yolo/download_yolo.sh
+    ports:
+      - "5000:5000"
+      - "8554:8554"
+    image: ghcr.io/blakeblackshear/frigate:0.16.0-beta4-tensorrt-jp6

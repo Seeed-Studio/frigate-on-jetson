@@ -1,0 +1,84 @@
+mqtt:
+  enabled: true
+  host: 172.17.0.1
+  port: 1883
+
+go2rtc:
+  streams:
+    machinegun:
+      - "ffmpeg:/media/frigate/machinegun.mov"
+    handgun:
+      - "ffmpeg:/media/frigate/handgun.mp4"
+
+detectors:
+  tensorrt:
+    type: tensorrt
+    device: 0
+
+model:
+  path: /config/model_cache/tensorrt/yolov4-tiny-288_gun_v3.trt
+  width: 288
+  height: 288
+  labelmap_path: /config/guns.txt
+  input_tensor: nchw
+  input_pixel_format: rgb
+
+cameras:
+  handgun:
+    enabled: true
+    ffmpeg:
+      hwaccel_args: preset-jetson-h264
+      inputs:
+        - path: /media/frigate/handgun.mp4
+          input_args: -stream_loop -1 -re
+          roles:
+            - detect
+  machinegun:
+    enabled: true
+    ffmpeg:
+      hwaccel_args: preset-jetson-h264
+      inputs:
+        - path: /media/frigate/machinegun.mov
+          input_args: -stream_loop -1 -re
+          roles:
+            - detect
+objects:
+  track:
+    - gun
+  filters:
+    gun:
+      threshold: 0.3
+
+birdseye:
+  enabled: true
+  mode: objects
+
+detect:
+  enabled: true
+  width: 640
+  height: 480
+  fps: 15
+
+record:
+  enabled: true
+  retain:
+    days: 3
+    mode: all
+    
+snapshots:
+  enabled: true
+  clean_copy: true
+  timestamp: true
+  bounding_box: true
+  crop: false
+  retain:
+    default: 14
+  quality: 95
+
+
+logger:
+  default: error
+  logs:
+    frigate.detectors: debug
+
+version: 0.16-0
